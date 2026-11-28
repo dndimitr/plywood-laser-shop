@@ -834,10 +834,30 @@ img {
   color: #fffaf3;
 }
 
+/* Buy bar + AI FAB + scroll-to-top share the bottom edge on product pages */
 body:has(.product-mobile-cta) .scroll-to-top {
+  bottom: calc(
+    var(--bottom-nav-h) + 5.35rem + 3.6rem + env(safe-area-inset-bottom)
+  );
+}
+
+body:has(.product-mobile-cta) .order-chat:not(.is-open) {
   bottom: calc(
     var(--bottom-nav-h) + 5.35rem + env(safe-area-inset-bottom)
   );
+}
+
+/* Compact FAB so it sits clear of the sticky Купи button */
+@media (max-width: 899px) {
+  body:has(.product-mobile-cta) .order-chat-fab {
+    width: 2.85rem;
+    min-width: 2.85rem;
+    height: 2.85rem;
+    min-height: 2.85rem;
+    padding: 0;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+  }
 }
 
 /* ——— Hero ——— */
@@ -3208,6 +3228,10 @@ fieldset.field .radio {
     bottom: 1.25rem;
   }
 
+  body:has(.product-mobile-cta) .order-chat:not(.is-open) {
+    bottom: 1.25rem;
+  }
+
   .catalog-mobile-bar,
   .catalog-active-filter,
   .filter-sheet,
@@ -4480,11 +4504,28 @@ button.detail-media {
   border-radius: 999px;
   box-shadow: var(--shadow);
   min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.order-chat-fab-short {
+  display: none;
 }
 
 .order-chat-fab:hover {
   background: var(--ink);
   border-color: var(--ink);
+}
+
+@media (max-width: 899px) {
+  body:has(.product-mobile-cta) .order-chat-fab-full {
+    display: none;
+  }
+
+  body:has(.product-mobile-cta) .order-chat-fab-short {
+    display: inline;
+  }
 }
 
 .order-chat-panel {

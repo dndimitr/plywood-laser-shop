@@ -338,7 +338,10 @@ export function OrderChatWidget() {
           aria-label="Отвори AI асистент"
           onClick={() => setOpen(true)}
         >
-          AI Асистент
+          <span className="order-chat-fab-full">AI Асистент</span>
+          <span className="order-chat-fab-short" aria-hidden="true">
+            AI
+          </span>
         </button>
       ) : null}
     </div>
