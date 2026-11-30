@@ -48,7 +48,8 @@ function marketingEnvDefaults(): MarketingSettings {
   return {
     gaMeasurementId:
       process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || "G-D35KHFP3RV",
-    googleAdsId: process.env.NEXT_PUBLIC_GOOGLE_ADS_ID?.trim() ?? "",
+    googleAdsId:
+      process.env.NEXT_PUBLIC_GOOGLE_ADS_ID?.trim() || "AW-18604434807",
     googleAdsConversionLabel:
       process.env.NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_LABEL?.trim() ?? "",
     gtmId: process.env.NEXT_PUBLIC_GTM_ID?.trim() ?? "",
