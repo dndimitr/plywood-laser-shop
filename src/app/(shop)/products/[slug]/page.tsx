@@ -84,8 +84,8 @@ export default async function ProductPage({ params }: Props) {
       take: 8,
     }),
     prisma.review.findMany({
-      where: { published: true },
-      take: 200,
+      where: { published: true, productId: product.id },
+      take: 50,
     }),
   ]);
 

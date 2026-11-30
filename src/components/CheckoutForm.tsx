@@ -114,24 +114,6 @@ export function CheckoutForm({ subtotal, couriers, items }: Props) {
         );
       }
 
-      if (form.paymentMethod === "CARD") {
-        const stripeRes = await fetch("/api/payments/stripe", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            orderId: data.orderId,
-            publicToken: data.publicToken,
-            amount: data.totalAmount,
-          }),
-        });
-        const stripeData = await stripeRes.json();
-        if (stripeData.url) {
-          window.location.assign(stripeData.url);
-          return;
-        }
-      }
-
       if (!data.orderId || !data.publicToken) {
         throw new Error("Поръчката не можа да се запише. Опитайте отново.");
       }
@@ -318,19 +300,6 @@ export function CheckoutForm({ subtotal, couriers, items }: Props) {
               />
               <span className="choice-card-label">Банков превод</span>
               <span className="choice-card-meta">По сметка</span>
-            </label>
-            <label
-              className={`choice-card${form.paymentMethod === "CARD" ? " is-selected" : ""}`}
-            >
-              <input
-                type="radio"
-                name="payment"
-                value="CARD"
-                checked={form.paymentMethod === "CARD"}
-                onChange={() => update("paymentMethod", "CARD")}
-              />
-              <span className="choice-card-label">Карта онлайн</span>
-              <span className="choice-card-meta">Stripe</span>
             </label>
           </div>
         </fieldset>

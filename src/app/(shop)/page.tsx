@@ -25,6 +25,7 @@ import {
   aggregateRatingJsonLd,
   breadcrumbJsonLd,
   buildPageMetadata,
+  CANONICAL_SITE_URL,
   DEFAULT_DESCRIPTION,
   faqJsonLd,
   SITE_TAGLINE,
@@ -51,7 +52,7 @@ const faqs = [
   },
   {
     q: "Как плащам?",
-    a: "Наложен платеж при куриера, банков превод или карта онлайн (когато е активна). Поръчвате без регистрация.",
+    a: "Наложен платеж при куриера или банков превод. Поръчвате без регистрация.",
   },
   {
     q: "Трябва ли акаунт?",
@@ -64,6 +65,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: SITE_TAGLINE,
     description: DEFAULT_DESCRIPTION,
     path: "/",
+    omitCanonical: true,
   });
 }
 
@@ -126,6 +128,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <link rel="canonical" href={`${CANONICAL_SITE_URL}/`} />
       <JsonLd
         data={[
           breadcrumbJsonLd([{ name: "Начало", path: "/" }]),
@@ -161,6 +164,9 @@ export default async function HomePage() {
           <div className="cta-row">
             <Link href="/katalog" className="btn btn-primary">
               Избери подарък
+            </Link>
+            <Link href="/koleda" className="btn btn-primary">
+              Коледни подаръци
             </Link>
             <Link href="/custom" className="btn btn-ghost">
               Имам свой дизайн
@@ -250,7 +256,8 @@ export default async function HomePage() {
       >
         <h2 id="povodi-heading">Поводи</h2>
         <p className="section-lead">
-          Изберете повод и вижте готови модели с персонализация.
+          Изберете повод и вижте готови модели с персонализация.{" "}
+          <Link href="/koleda">Коледен подарък с име и украси с гравиране</Link>
         </p>
         <OccasionCards items={occasionCards} />
       </section>

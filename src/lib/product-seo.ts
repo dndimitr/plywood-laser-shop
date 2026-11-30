@@ -11,6 +11,12 @@ import {
 } from "@/lib/shop-config";
 import { SITE_NAME, truncateMeta } from "@/lib/seo";
 
+/** Hand-finished descriptions that must stay under 160 chars with no ellipsis. */
+const PRODUCT_META_DESCRIPTION: Record<string, string> = {
+  "klyuchodarzhatel-qr":
+    "Ключодържател с гравиран QR код към сайт, визитка или безжична мрежа. Изработка 2–5 дни, доставка в България.",
+};
+
 const CATEGORY_LONG_TAIL: Partial<Record<CategoryId, string>> = {
   baptism: "подарък за кръщене с име на бебе",
   newborn: "подарък за новородено с име",
@@ -93,7 +99,8 @@ export function buildProductSeo(input: ProductSeoInput): ProductSeo {
     `Персонализация с име или послание · изработка 2–5 дни · доставка в България от ${SITE_NAME}.`,
   ].filter(Boolean) as string[];
 
-  const metaDescription = truncateMeta(metaParts.join(" "));
+  const metaOverride = PRODUCT_META_DESCRIPTION[input.slug];
+  const metaDescription = truncateMeta(metaOverride ?? metaParts.join(" "));
 
   const schemaDescription = [
     short,

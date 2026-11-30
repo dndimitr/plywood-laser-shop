@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { trackInitiateCheckout } from "@/lib/tracking-client";
+import { META_CONSENT_EVENT, trackInitiateCheckout } from "@/lib/tracking-client";
 
 type Props = {
   value: number;
@@ -10,7 +10,7 @@ type Props = {
   gaId?: string | null;
 };
 
-/** Fires Meta + GA4 InitiateCheckout once per checkout page view (after consent). */
+/** Fires Meta InitiateCheckout and GA4 begin_checkout once consent and gtag are ready. */
 export function InitiateCheckoutTracker({
   value,
   contentIds,
@@ -20,40 +20,28 @@ export function InitiateCheckoutTracker({
   const sent = useRef(false);
 
   useEffect(() => {
-    // Allow empty contentIds (custom-only cart) — never block checkout tracking
     if (sent.current || value <= 0) return;
     let cancelled = false;
 
     async function fire() {
       if (sent.current || cancelled) return;
-      const key = `sb_ic_${contentIds.join("_").slice(0, 40)}_${Math.round(value * 100)}`;
-      try {
-        if (sessionStorage.getItem(key)) {
-          sent.current = true;
-          return;
-        }
-      } catch {
-        /* continue */
-      }
-      await trackInitiateCheckout({
+      const result = await trackInitiateCheckout({
         value,
         contentIds,
         numItems,
         gaId,
       });
-      try {
-        sessionStorage.setItem(key, "1");
-      } catch {
-        /* ignore */
-      }
-      sent.current = true;
+      if (result.ga4) sent.current = true;
     }
 
-    fire();
-    const t = window.setInterval(fire, 900);
-    const stop = window.setTimeout(() => window.clearInterval(t), 15000);
+    void fire();
+    const onConsent = () => void fire();
+    window.addEventListener(META_CONSENT_EVENT, onConsent);
+    const t = window.setInterval(() => void fire(), 900);
+    const stop = window.setTimeout(() => window.clearInterval(t), 20000);
     return () => {
       cancelled = true;
+      window.removeEventListener(META_CONSENT_EVENT, onConsent);
       window.clearInterval(t);
       window.clearTimeout(stop);
     };

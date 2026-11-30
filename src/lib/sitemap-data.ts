@@ -74,6 +74,24 @@ export function staticSitemapEntries(now = new Date()): SitemapEntry[] {
       priority: 0.9,
     },
     {
+      loc: locFor("/kontakt"),
+      lastmod,
+      changefreq: "yearly",
+      priority: 0.6,
+    },
+    {
+      loc: locFor("/za-nas"),
+      lastmod,
+      changefreq: "yearly",
+      priority: 0.6,
+    },
+    {
+      loc: locFor("/dostavka"),
+      lastmod,
+      changefreq: "yearly",
+      priority: 0.7,
+    },
+    {
       loc: locFor("/legal/terms"),
       lastmod,
       changefreq: "yearly",

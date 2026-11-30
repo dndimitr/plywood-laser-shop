@@ -1,3 +1,4 @@
+import { ContactLink } from "@/components/ContactLink";
 import {
   IconFacebook,
   IconPackage,
@@ -51,20 +52,23 @@ export function TopInfoBar() {
         </span>
         <p className="top-info-item top-info-phone">
           <IconPhone size={15} aria-hidden />
-          <a href={phoneHref}>{phone}</a>
+          <ContactLink kind="phone" href={phoneHref}>
+            {phone}
+          </ContactLink>
         </p>
         <span className="top-info-sep top-info-sep-social" aria-hidden>
           ·
         </span>
         <p className="top-info-item top-info-social">
-          <a
+          <ContactLink
+            kind="viber"
             href={viberHref}
             className="top-info-icon-link"
-            aria-label="Поръчай по Viber"
+            ariaLabel="Поръчай по Viber"
           >
             <IconViber size={15} aria-hidden />
             <span>Viber</span>
-          </a>
+          </ContactLink>
           <a
             href={facebookUrl}
             className="top-info-icon-link"

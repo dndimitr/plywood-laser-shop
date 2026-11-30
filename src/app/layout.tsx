@@ -10,7 +10,10 @@ import {
   rootMetadata,
   websiteJsonLd,
 } from "@/lib/seo";
-import { hasActiveMarketingScripts } from "@/lib/shop-settings";
+import {
+  getMarketingSettings,
+  hasActiveMarketingScripts,
+} from "@/lib/shop-settings";
 import "./globals.css";
 
 /** Onest — съвременен display с пълна кирилица (вкл. българска) */
@@ -35,6 +38,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const marketingEnabled = hasActiveMarketingScripts();
+  const gaId = getMarketingSettings().gaMeasurementId.trim();
 
   return (
     <html lang="bg">
@@ -42,7 +46,10 @@ export default function RootLayout({
         {/* llmstxt.org v2 — helps ChatGPT / AI agents find the site map */}
         <link rel="describedby" href="/llms.txt" />
       </head>
-      <body className={`${display.variable} ${body.variable} antialiased`}>
+      <body
+        className={`${display.variable} ${body.variable} antialiased`}
+        data-ga-id={gaId || undefined}
+      >
         <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
         {children}
         <Analytics />

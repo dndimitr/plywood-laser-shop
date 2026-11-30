@@ -33,7 +33,7 @@ export const checkoutSchema = z
     shippingAddress: trimmed.optional().default(""),
     shippingDetails: shippingDetailsSchema.optional(),
     shippingNote: trimmed.optional(),
-    paymentMethod: z.enum(["BANK_TRANSFER", "CASH_ON_DELIVERY", "CARD"]),
+    paymentMethod: z.enum(["BANK_TRANSFER", "CASH_ON_DELIVERY"]),
     courier: z.enum(["ECONT", "SPEEDY", "PICKUP"]).default("ECONT"),
     rush: z.boolean().default(false),
     needInvoice: z.boolean().default(false),

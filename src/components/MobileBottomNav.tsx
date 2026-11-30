@@ -9,6 +9,7 @@ import {
   IconViber,
 } from "@/components/Icons";
 import { allOccasionSlugs } from "@/lib/occasions";
+import { trackContactClick } from "@/lib/tracking-client";
 
 type Props = {
   cartCount: number;
@@ -73,6 +74,7 @@ export function MobileBottomNav({ cartCount, viberHref }: Props) {
         href={viberHref}
         className="mobile-bottom-link"
         aria-label="Поръчай по Viber"
+        onClick={() => trackContactClick("viber")}
       >
         <IconViber size={22} aria-hidden />
         <span>Viber</span>

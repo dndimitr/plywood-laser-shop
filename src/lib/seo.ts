@@ -8,6 +8,7 @@ import { occasionByCategoryId, occasionPath } from "@/lib/occasions";
 import {
   CATEGORIES,
   categoryById,
+  FREE_SHIPPING_MIN_EUR,
   getShopAddress,
   getShopPhone,
   type CategoryId,
@@ -15,6 +16,7 @@ import {
 import {
   adsConversionSendTo,
   getMarketingSettings,
+  getShippingFees,
   hasActiveMarketingScripts,
 } from "@/lib/shop-settings";
 
@@ -24,7 +26,7 @@ export const SITE_NAME = "Studio Breza";
 export const SITE_NAME_LEGAL = "ЛазерШперплат ЕООД";
 export const SITE_TAGLINE = "Подаръци с име и гравиране";
 export const DEFAULT_DESCRIPTION =
-  "Подарък с име, дата или послание — за сватба, рожден ден и кръщене. Лазерно гравиране от Studio Breza във Варна. Готов модел или ваш дизайн. 2–5 дни, доставка в цяла България.";
+  "Подарък с име, дата или послание — за сватба, рожден ден и кръщене. Лазерно гравиране във Варна, готов модел или ваш дизайн. 2–5 дни, доставка в България.";
 export const BRAND_LOGO_PATH = "/brand/studio-breza-logo-header.png";
 export const BRAND_MARK_PATH = "/brand/studio-breza-mark-512.png";
 
@@ -87,11 +89,10 @@ export function getSiteUrl(): string {
 }
 
 export function absoluteUrl(path = "/"): string {
-  const base = getSiteUrl();
-  if (!path || path === "/") return base;
-  return path.startsWith("http")
-    ? path
-    : `${base}${path.startsWith("/") ? path : `/${path}`}`;
+  const base = getSiteUrl().replace(/\/$/, "");
+  if (!path || path === "/") return `${base}/`;
+  if (path.startsWith("http")) return path;
+  return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
 /** Resolve relative/public asset to absolute URL for OG/Twitter */
@@ -192,6 +193,11 @@ export function buildPageMetadata(opts: {
   image?: string | null;
   noIndex?: boolean;
   type?: "website" | "article" | "product";
+  /**
+   * Skip the metadata canonical. Next strips a homepage URL down to the
+   * origin, so the homepage emits `<link rel="canonical">` itself.
+   */
+  omitCanonical?: boolean;
 }): Metadata {
   const title = opts.title;
   const description = truncateMeta(opts.description ?? DEFAULT_DESCRIPTION);
@@ -203,9 +209,15 @@ export function buildPageMetadata(opts: {
     title,
     description,
     keywords: [...SEO_KEYWORDS],
-    alternates: {
-      canonical: url,
-    },
+    alternates: opts.omitCanonical
+      ? {
+          languages: {
+            "bg-BG": `${CANONICAL_SITE_URL}/`,
+          },
+        }
+      : {
+          canonical: url,
+        },
     openGraph: {
       type: opts.type === "article" ? "article" : "website",
       locale: "bg_BG",
@@ -339,7 +351,7 @@ export function organizationJsonLd() {
     "@type": "Organization",
     name: SITE_NAME,
     legalName: SITE_NAME_LEGAL,
-    url: getSiteUrl(),
+    url: absoluteUrl("/"),
     logo: {
       "@type": "ImageObject",
       url: absoluteUrl(BRAND_MARK_PATH),
@@ -370,14 +382,14 @@ export function websiteJsonLd() {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: SITE_NAME,
-    url: getSiteUrl(),
+    url: absoluteUrl("/"),
     description: DEFAULT_DESCRIPTION,
     inLanguage: "bg-BG",
     potentialAction: {
       "@type": "SearchAction",
       target: {
         "@type": "EntryPoint",
-        urlTemplate: `${getSiteUrl()}/katalog?q={search_term_string}`,
+        urlTemplate: `${getSiteUrl().replace(/\/$/, "")}/katalog?q={search_term_string}`,
       },
       "query-input": "required name=search_term_string",
     },
@@ -404,15 +416,31 @@ export function faqJsonLd(
 export function breadcrumbJsonLd(
   items: Array<{ name: string; path: string }>,
 ) {
+  const list = items
+    .map((item) => ({
+      name: item.name.replace(/\s+/g, " ").trim(),
+      path: item.path || "/",
+    }))
+    .filter((item) => item.name.length > 0);
+  const safe = list.length > 0 ? list : [{ name: "Начало", path: "/" }];
+
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: items.map((item, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: item.name,
-      item: absoluteUrl(item.path),
-    })),
+    itemListElement: safe.map((item, index) => {
+      const url = absoluteUrl(item.path);
+      return {
+        "@type": "ListItem",
+        position: index + 1,
+        name: item.name,
+        item: {
+          "@type": "WebPage",
+          "@id": url,
+          name: item.name,
+          url,
+        },
+      };
+    }),
   };
 }
 
@@ -439,10 +467,11 @@ export function productJsonLd(opts: {
   ];
   if (!images.length) images.push(absoluteUrl("/opengraph-image"));
 
-  const cat = opts.category
-    ? CATEGORIES.find((c) => c.id === opts.category)?.label
-    : undefined;
+  const catLabel = opts.category
+    ? CATEGORIES.find((c) => c.id === opts.category)?.label?.trim()
+    : "";
   const url = absoluteUrl(`/products/${opts.slug}`);
+  const shippingDetails = offerShippingDetails();
 
   return {
     "@context": "https://schema.org",
@@ -453,7 +482,7 @@ export function productJsonLd(opts: {
     image: images,
     sku: opts.slug,
     mpn: opts.slug,
-    category: cat,
+    ...(catLabel ? { category: catLabel } : {}),
     brand: {
       "@type": "Brand",
       name: SITE_NAME,
@@ -483,26 +512,66 @@ export function productJsonLd(opts: {
       seller: {
         "@type": "Organization",
         name: SITE_NAME,
-        url: getSiteUrl(),
+        url: absoluteUrl("/"),
       },
-      shippingDetails: {
-        "@type": "OfferShippingDetails",
-        shippingDestination: {
-          "@type": "DefinedRegion",
-          addressCountry: "BG",
-        },
-        deliveryTime: {
-          "@type": "ShippingDeliveryTime",
-          handlingTime: {
-            "@type": "QuantitativeValue",
-            minValue: 2,
-            maxValue: 5,
-            unitCode: "DAY",
-          },
-        },
+      ...(shippingDetails ? { shippingDetails } : {}),
+      hasMerchantReturnPolicy: {
+        "@type": "MerchantReturnPolicy",
+        applicableCountry: "BG",
+        returnPolicyCategory:
+          "https://schema.org/MerchantReturnNotPermitted",
+        merchantReturnLink: absoluteUrl("/legal/returns"),
       },
     },
   };
+}
+
+/** Courier fees and the published free-shipping threshold. No invented rates. */
+function offerShippingDetails() {
+  let fees: { ECONT: number; SPEEDY: number } | null = null;
+  try {
+    const loaded = getShippingFees();
+    if (Number.isFinite(loaded.ECONT) && Number.isFinite(loaded.SPEEDY)) {
+      fees = loaded;
+    }
+  } catch {
+    fees = null;
+  }
+  if (!fees) return null;
+
+  const deliveryTime = {
+    "@type": "ShippingDeliveryTime",
+    handlingTime: {
+      "@type": "QuantitativeValue",
+      minValue: 2,
+      maxValue: 5,
+      unitCode: "DAY",
+    },
+  };
+
+  const detail = (value: number) => ({
+    "@type": "OfferShippingDetails",
+    shippingDestination: {
+      "@type": "DefinedRegion",
+      addressCountry: "BG",
+    },
+    shippingRate: {
+      "@type": "ShippingRateSettings",
+      shippingRate: {
+        "@type": "MonetaryAmount",
+        value: value.toFixed(2),
+        currency: "EUR",
+      },
+      freeShippingThreshold: {
+        "@type": "MonetaryAmount",
+        value: FREE_SHIPPING_MIN_EUR.toFixed(2),
+        currency: "EUR",
+      },
+    },
+    deliveryTime,
+  });
+
+  return [detail(fees.ECONT), detail(fees.SPEEDY)];
 }
 
 /** Sitewide AggregateRating from published reviews (LocalBusiness). */
