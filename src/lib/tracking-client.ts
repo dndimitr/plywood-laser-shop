@@ -409,6 +409,71 @@ function ga4CampaignParams() {
   };
 }
 
+const GA_BEGIN_CHECKOUT_KEY = "sb_ga_begin_checkout";
+const META_INITIATE_CHECKOUT_KEY = "sb_meta_initiate_checkout";
+
+function sessionFlag(key: string) {
+  try {
+    return sessionStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function setSessionFlag(key: string) {
+  try {
+    sessionStorage.setItem(key, "1");
+  } catch {
+    /* ignore */
+  }
+}
+
+function gaMeasurementId() {
+  const fromDom =
+    typeof document !== "undefined"
+      ? document.body?.getAttribute("data-ga-id")?.trim()
+      : "";
+  if (fromDom) return fromDom;
+  return process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || "G-D35KHFP3RV";
+}
+
+/** GA4 phone_click / viber_click. Respects the same marketing consent as other events. */
+export function trackContactClick(kind: "phone" | "viber") {
+  if (typeof window === "undefined" || !hasMarketingConsent()) return;
+  const eventName = kind === "phone" ? "phone_click" : "viber_click";
+  const payload = {
+    method: kind,
+    event_category: "engagement",
+    send_to: gaMeasurementId(),
+  };
+  if (typeof window.gtag === "function") {
+    window.gtag("event", eventName, payload);
+    return;
+  }
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ event: eventName, method: kind });
+}
+
+function sendBeginCheckout(input: {
+  gaId: string;
+  value: number;
+  currency: string;
+  items: Array<Record<string, unknown>>;
+}) {
+  if (typeof window.gtag !== "function") return false;
+  if (sessionFlag(GA_BEGIN_CHECKOUT_KEY)) return true;
+  applyUtmToGa4();
+  window.gtag("event", "begin_checkout", {
+    currency: input.currency,
+    value: input.value,
+    items: input.items,
+    ...ga4CampaignParams(),
+    send_to: input.gaId,
+  });
+  setSessionFlag(GA_BEGIN_CHECKOUT_KEY);
+  return true;
+}
+
 export async function trackAddToCart(input: {
   /** Product slug (= Facebook catalog id). Omit for custom uploads. */
   contentId?: string;
@@ -482,14 +547,14 @@ export async function trackInitiateCheckout(input: {
   contentIds: string[];
   numItems: number;
   gaId?: string | null;
-}) {
-  if (!hasMarketingConsent()) return;
+}): Promise<{ ga4: boolean }> {
+  if (!hasMarketingConsent()) return { ga4: false };
   await ensureMetaPixelGranted();
-  const eventId = newClientEventId("ic");
   const currency = input.currency ?? "EUR";
   const contentIds = input.contentIds.filter(Boolean);
 
-  if (typeof window.fbq === "function") {
+  if (!sessionFlag(META_INITIATE_CHECKOUT_KEY) && typeof window.fbq === "function") {
+    const eventId = newClientEventId("ic");
     window.fbq(
       "track",
       "InitiateCheckout",
@@ -502,26 +567,25 @@ export async function trackInitiateCheckout(input: {
       },
       { eventID: eventId },
     );
-  }
-
-  if (input.gaId && typeof window.gtag === "function") {
-    applyUtmToGa4();
-    window.gtag("event", "begin_checkout", {
-      currency,
+    await sendCapiBrowser("InitiateCheckout", {
+      eventId,
       value: input.value,
-      items: contentIds.map((id) => ({ item_id: id })),
-      ...ga4CampaignParams(),
-      send_to: input.gaId,
+      currency,
+      contentIds: contentIds.length ? contentIds : undefined,
+      numItems: input.numItems,
     });
+    setSessionFlag(META_INITIATE_CHECKOUT_KEY);
   }
 
-  await sendCapiBrowser("InitiateCheckout", {
-    eventId,
-    value: input.value,
-    currency,
-    contentIds: contentIds.length ? contentIds : undefined,
-    numItems: input.numItems,
-  });
+  if (!input.gaId) return { ga4: true };
+  return {
+    ga4: sendBeginCheckout({
+      gaId: input.gaId,
+      value: input.value,
+      currency,
+      items: contentIds.map((id) => ({ item_id: id })),
+    }),
+  };
 }
 
 export async function trackPurchaseBrowser(input: {
@@ -568,11 +632,25 @@ export async function trackPurchaseBrowser(input: {
   }
 
   if (input.gaId && typeof window.gtag === "function") {
+    const purchaseItems = contents.length
+      ? contents.map((item) => ({
+          item_id: item.id,
+          quantity: item.quantity,
+          ...(item.item_price != null ? { price: item.item_price } : {}),
+        }))
+      : contentIds.map((id) => ({ item_id: id }));
+    sendBeginCheckout({
+      gaId: input.gaId,
+      value,
+      currency,
+      items: purchaseItems,
+    });
     applyUtmToGa4();
     window.gtag("event", "purchase", {
       transaction_id: input.orderId,
       value,
       currency,
+      items: purchaseItems,
       ...ga4CampaignParams(),
       send_to: input.gaId,
     });

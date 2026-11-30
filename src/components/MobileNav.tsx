@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { usePathname } from "next/navigation";
 import { LocaleSwitch } from "@/components/LocaleSwitch";
+import { trackContactClick } from "@/lib/tracking-client";
 import { categoryHref } from "@/lib/occasions";
 import {
   getShopAddress,
@@ -106,6 +107,15 @@ export function MobileNav({ cartCount }: Props) {
             <Link href="/custom" onClick={() => setOpen(false)}>
               Поръчка по дизайн
             </Link>
+            <Link href="/kontakt" onClick={() => setOpen(false)}>
+              Контакт
+            </Link>
+            <Link href="/za-nas" onClick={() => setOpen(false)}>
+              За нас
+            </Link>
+            <Link href="/dostavka" onClick={() => setOpen(false)}>
+              Доставка и плащане
+            </Link>
             <Link href="/favorites" onClick={() => setOpen(false)}>
               Любими
             </Link>
@@ -119,10 +129,22 @@ export function MobileNav({ cartCount }: Props) {
 
           <div className="mobile-drawer-section mobile-drawer-contact">
             <p className="mobile-drawer-label">Контакт</p>
-            <a href={phoneHref} onClick={() => setOpen(false)}>
+            <a
+              href={phoneHref}
+              onClick={() => {
+                trackContactClick("phone");
+                setOpen(false);
+              }}
+            >
               {phone}
             </a>
-            <a href={viberHref} onClick={() => setOpen(false)}>
+            <a
+              href={viberHref}
+              onClick={() => {
+                trackContactClick("viber");
+                setOpen(false);
+              }}
+            >
               Поръчай по Viber
             </a>
             <a

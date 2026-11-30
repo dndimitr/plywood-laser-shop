@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { ConversionCtas } from "@/components/ConversionCtas";
 import { ProductCard } from "@/components/ProductCard";
 import { JsonLd } from "@/components/JsonLd";
 import { prisma } from "@/lib/db";
@@ -65,7 +66,7 @@ function itemListJsonLd(
         "@type": "ListItem",
         position: i + 1,
         url: absoluteUrl(`/products/${p.slug}`),
-        name: p.name,
+        name: p.name.replace(/\s+/g, " ").trim() || p.slug,
       })),
     },
   };
@@ -117,19 +118,26 @@ export default async function OccasionPage({ params }: Props) {
               <li key={b}>{b}</li>
             ))}
           </ul>
-          <div className="cta-row" style={{ marginTop: "1.25rem" }}>
-            <a href="#kolekciya" className="btn btn-primary">
-              Виж колекцията
-            </a>
-            <Link href="/custom" className="btn btn-ghost">
-              Поръчай по файл
-            </Link>
-          </div>
+          <ConversionCtas catalogHref="#kolekciya" catalogLabel="Виж каталога" />
+          <p className="muted" style={{ marginTop: "0.85rem" }}>
+            <Link href="/custom">Поръчка по ваш файл</Link>
+          </p>
         </div>
       </section>
 
+      {occasion.sections?.length ? (
+        <section className="section container">
+          {occasion.sections.map((section) => (
+            <div key={section.heading}>
+              <h2>{section.heading}</h2>
+              <p className="section-lead">{section.body}</p>
+            </div>
+          ))}
+        </section>
+      ) : null}
+
       <section id="kolekciya" className="section container occasion-catalog">
-        <h2>Колекция „{occasion.navLabel}“</h2>
+        <h2>{occasion.collectionHeading ?? `Колекция „${occasion.navLabel}“`}</h2>
         <p className="section-lead">
           {products.length}{" "}
           {products.length === 1
@@ -158,6 +166,7 @@ export default async function OccasionPage({ params }: Props) {
             ))}
           </div>
         )}
+        <ConversionCtas catalogHref="/katalog" catalogLabel="Към целия каталог" />
       </section>
 
       <section className="section section-alt">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandLogo } from "@/components/BrandLogo";
+import { ContactLink } from "@/components/ContactLink";
 import { IconFacebook, IconViber } from "@/components/Icons";
 import { categoryHref } from "@/lib/occasions";
 import {
@@ -50,7 +51,9 @@ export function Footer() {
               </p>
               <p>
                 <span className="footer-contact-label">Телефон</span>
-                <a href={phoneHref}>{phone}</a>
+                <ContactLink kind="phone" href={phoneHref}>
+                  {phone}
+                </ContactLink>
               </p>
             </div>
             <div className="footer-social" aria-label="Социални мрежи и чат">
@@ -64,14 +67,15 @@ export function Footer() {
                 <IconFacebook size={20} aria-hidden />
                 <span>Facebook</span>
               </a>
-              <a
+              <ContactLink
+                kind="viber"
                 href={viberHref}
                 className="footer-social-link footer-social-viber"
-                aria-label="Поръчай по Viber"
+                ariaLabel="Поръчай по Viber"
               >
                 <IconViber size={20} aria-hidden />
                 <span>Поръчай по Viber</span>
-              </a>
+              </ContactLink>
             </div>
           </div>
           <div>
@@ -94,6 +98,9 @@ export function Footer() {
           </div>
           <div>
             <h3>Информация</h3>
+            <Link href="/kontakt">Контакт</Link>
+            <Link href="/za-nas">За нас</Link>
+            <Link href="/dostavka">Доставка и плащане</Link>
             <Link href="/legal/terms">Общи условия</Link>
             <Link href="/legal/privacy">Поверителност</Link>
             <Link href="/legal/returns">Рекламации</Link>

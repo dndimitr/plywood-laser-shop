@@ -203,9 +203,7 @@ export async function POST(request: Request) {
   const paymentStatus =
     parsed.data.paymentMethod === "BANK_TRANSFER"
       ? "AWAITING_TRANSFER"
-      : parsed.data.paymentMethod === "CARD"
-        ? "PENDING"
-        : "PENDING";
+      : "PENDING";
 
   const shippingDetails =
     parsed.data.courier === "ECONT" ? parsed.data.shippingDetails : undefined;

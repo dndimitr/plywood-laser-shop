@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { ConversionCtas } from "@/components/ConversionCtas";
 import { ProductCard } from "@/components/ProductCard";
 import { JsonLd } from "@/components/JsonLd";
 import { prisma } from "@/lib/db";
@@ -16,6 +17,7 @@ import {
   absoluteUrl,
   breadcrumbJsonLd,
   buildPageMetadata,
+  faqJsonLd,
 } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -62,7 +64,7 @@ function collectionJsonLd(
         "@type": "ListItem",
         position: i + 1,
         url: absoluteUrl(`/products/${p.slug}`),
-        name: p.name,
+        name: p.name.replace(/\s+/g, " ").trim() || p.slug,
       })),
     },
   };
@@ -87,8 +89,12 @@ export default async function CategoryLandingPage({ params }: Props) {
           breadcrumbJsonLd([
             { name: "Начало", path: "/" },
             { name: "Каталог", path: "/katalog" },
-            { name: landing.navLabel, path: categoryLandingPath(landing.slug) },
+            {
+              name: landing.navLabel.trim() || "Категория",
+              path: categoryLandingPath(landing.slug),
+            },
           ]),
+          ...(landing.faqs?.length ? [faqJsonLd([...landing.faqs])] : []),
           collectionJsonLd(
             landing,
             products.map((p) => ({ name: p.name, slug: p.slug })),
@@ -112,19 +118,35 @@ export default async function CategoryLandingPage({ params }: Props) {
               <li key={b}>{b}</li>
             ))}
           </ul>
-          <div className="cta-row" style={{ marginTop: "1.25rem" }}>
-            <a href="#kolekciya" className="btn btn-primary">
-              Виж продуктите
-            </a>
-            <Link href="/custom" className="btn btn-ghost">
-              Поръчай по файл
-            </Link>
-          </div>
+          <ConversionCtas catalogHref="#kolekciya" catalogLabel="Виж каталога" />
+          <p className="muted" style={{ marginTop: "0.85rem" }}>
+            <Link href="/custom">Поръчка по ваш файл</Link>
+          </p>
         </div>
       </section>
 
+      {landing.sections?.length ? (
+        <section className="section container">
+          {landing.sections.map((section) => (
+            <div key={section.heading}>
+              <h2>{section.heading}</h2>
+              <p className="section-lead">{section.body}</p>
+            </div>
+          ))}
+          {landing.slug === "klyuchodarzhateli" ? (
+            <p>
+              <Link href="/products/klyuchodarzhatel-qr">
+                Ключодържател с QR код
+              </Link>
+            </p>
+          ) : null}
+        </section>
+      ) : null}
+
       <section id="kolekciya" className="section container occasion-catalog">
-        <h2>Категория „{landing.navLabel}“</h2>
+        <h2>
+          {landing.collectionHeading ?? `Категория „${landing.navLabel}“`}
+        </h2>
         <p className="section-lead">
           {products.length}{" "}
           {products.length === 1
@@ -153,7 +175,24 @@ export default async function CategoryLandingPage({ params }: Props) {
             ))}
           </div>
         )}
+        <ConversionCtas catalogHref="/katalog" catalogLabel="Към целия каталог" />
       </section>
+
+      {landing.faqs?.length ? (
+        <section className="section section-alt">
+          <div className="container">
+            <h2>Често задавани въпроси</h2>
+            <div className="faq">
+              {landing.faqs.map((item) => (
+                <details key={item.q}>
+                  <summary>{item.q}</summary>
+                  <p>{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <section className="section container">
         <h2>Други категории</h2>
