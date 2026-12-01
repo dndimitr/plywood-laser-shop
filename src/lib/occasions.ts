@@ -18,8 +18,12 @@ export type OccasionDef = {
   intro: string;
   bullets: string[];
   faqs: Array<{ q: string; a: string }>;
-  /** Extra on-page H2 sections */
-  sections?: ReadonlyArray<{ heading: string; body: string }>;
+  /** Extra on-page H2 sections. `lead` renders under the intro. */
+  sections?: ReadonlyArray<{
+    heading: string;
+    body: string;
+    lead?: boolean;
+  }>;
   /** Overrides the default collection H2 */
   collectionHeading?: string;
 };
@@ -259,14 +263,19 @@ export const OCCASIONS: readonly OccasionDef[] = [
     slug: "podaraci",
     categoryId: "gifts",
     navLabel: "Подаръци",
-    headline: "Персонализирани подаръци с гравиране",
-    title: "Гравиран подарък с име и лично послание",
+    headline: "Персонализирани подаръци с име, надпис и гравиране",
+    title: "Персонализирани подаръци с име и надпис",
     description:
-      "Гравиран подарък с име, надпис или лично послание. Персонализирани подаръци от дърво — изработка 2–5 дни и доставка в България.",
+      "Персонализирани подаръци с име, надпис или лично послание. Персонален подарък с надпис от дърво — изработка 2–5 дни, доставка с Еконт или Speedy в България.",
     collectionHeading: "Гравирани подаръци с име и послание",
     intro:
       "Гравиран подарък с име, надпис или лично послание — за рожден ден, юбилей, колега или „просто така“. Изберете модел и добавете текста при поръчка.",
     sections: [
+      {
+        heading: "Персонален подарък с надпис",
+        body: "Изберете модел и напишете име, инициали или кратък надпис. Гравираме текста върху брезов шперплат — изработка 2–5 работни дни и доставка в България.",
+        lead: true,
+      },
       {
         heading: "Гравиран подарък с име или надпис",
         body: "Изберете модел и напишете име, инициали или кратък надпис. Гравираме текста върху брезов шперплат — подарък, който се ползва, а не остава в кутия.",
