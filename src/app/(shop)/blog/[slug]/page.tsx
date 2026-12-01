@@ -171,6 +171,11 @@ export default async function BlogPostPage({ params }: Props) {
             ) : null}
           </section>
         ))}
+        {guide.slug === "personalizirani-podaraci-s-gravirane" ? (
+          <p>
+            <Link href="/podaraci">Виж всички персонализирани подаръци</Link>
+          </p>
+        ) : null}
       </div>
 
       {guide.faqs.length > 0 ? (

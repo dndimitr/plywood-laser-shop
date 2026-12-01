@@ -84,6 +84,9 @@ export default async function OccasionPage({ params }: Props) {
   });
 
   const others = OCCASIONS.filter((o) => o.slug !== occasion.slug);
+  const leadSections = occasion.sections?.filter((section) => section.lead) ?? [];
+  const bodySections =
+    occasion.sections?.filter((section) => !section.lead) ?? [];
 
   return (
     <div className="occasion-page">
@@ -113,6 +116,12 @@ export default async function OccasionPage({ params }: Props) {
           </nav>
           <h1 className="page-title">{occasion.headline}</h1>
           <p className="section-lead occasion-intro">{occasion.intro}</p>
+          {leadSections.map((section) => (
+            <div key={section.heading}>
+              <h2>{section.heading}</h2>
+              <p className="section-lead">{section.body}</p>
+            </div>
+          ))}
           <ul className="occasion-bullets">
             {occasion.bullets.map((b) => (
               <li key={b}>{b}</li>
@@ -125,14 +134,19 @@ export default async function OccasionPage({ params }: Props) {
         </div>
       </section>
 
-      {occasion.sections?.length ? (
+      {bodySections.length || occasion.slug === "koleda" ? (
         <section className="section container">
-          {occasion.sections.map((section) => (
+          {bodySections.map((section) => (
             <div key={section.heading}>
               <h2>{section.heading}</h2>
               <p className="section-lead">{section.body}</p>
             </div>
           ))}
+          {occasion.slug === "koleda" ? (
+            <p>
+              <Link href="/podaraci">Виж всички персонализирани подаръци</Link>
+            </p>
+          ) : null}
         </section>
       ) : null}
 
