@@ -5,6 +5,7 @@ import { FacebookShareButton } from "@/components/FacebookShareButton";
 import { FavoriteToggle } from "@/components/FavoriteToggle";
 import { JsonLd } from "@/components/JsonLd";
 import { MetaViewContent } from "@/components/MetaViewContent";
+import { ViewItemTracker } from "@/components/ViewItemTracker";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductConfigurator } from "@/components/ProductConfigurator";
 import { ProductGallery } from "@/components/ProductGallery";
@@ -150,6 +151,13 @@ export default async function ProductPage({ params }: Props) {
         value={basePrice}
         enabled={Boolean(marketing.metaPixelId)}
         productUrl={productUrl}
+      />
+      <ViewItemTracker
+        key={product.slug}
+        contentId={product.slug}
+        contentName={product.name}
+        value={basePrice}
+        gaId={marketing.gaMeasurementId || null}
       />
 
       <div className="container">
