@@ -454,6 +454,49 @@ export function trackContactClick(kind: "phone" | "viber") {
   window.dataLayer.push({ event: eventName, method: kind });
 }
 
+/**
+ * GA4 `view_item` for a product page.
+ * Same marketing-consent gate, currency, and item fields as `add_to_cart`.
+ * `send_to` is the GA4 measurement id only, so the Google Ads config tag
+ * (AW-…) does not receive this event.
+ * Returns false when consent, gtag, or a GA4 id is missing so the caller can retry.
+ */
+export function trackViewItem(input: {
+  /** Product slug (= item_id, same id as add_to_cart and the Meta catalog). */
+  contentId: string;
+  contentName: string;
+  value: number;
+  currency?: string;
+  /** GA4 measurement id. Never the Google Ads AW- id. */
+  gaId?: string | null;
+}): boolean {
+  if (typeof window === "undefined" || !hasMarketingConsent()) return false;
+  const gaId = input.gaId?.trim();
+  if (!gaId || typeof window.gtag !== "function") return false;
+  const contentId = input.contentId.trim();
+  if (!contentId) return false;
+  const value = Number(input.value);
+  if (!Number.isFinite(value)) return false;
+  const currency = input.currency?.trim() || "EUR";
+
+  applyUtmToGa4();
+  window.gtag("event", "view_item", {
+    currency,
+    value,
+    items: [
+      {
+        item_id: contentId,
+        item_name: input.contentName,
+        quantity: 1,
+        price: value,
+      },
+    ],
+    ...ga4CampaignParams(),
+    send_to: gaId,
+  });
+  return true;
+}
+
 function sendBeginCheckout(input: {
   gaId: string;
   value: number;
