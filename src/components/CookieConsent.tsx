@@ -88,26 +88,25 @@ export function CookieConsent({ enabled = true }: Props) {
       <div className="cookie-consent-inner">
         <div className="cookie-consent-copy">
           <p id="cookie-consent-title" className="cookie-consent-title">
-            Бисквитки и измерване
+            Бисквитки
           </p>
           <p className="cookie-consent-text">
-            Използваме бисквитки за работа на магазина и — с ваше съгласие — за
-            Google Analytics, Google Ads и Meta Pixel, за да подобрим сайта и
-            рекламите. Можете да откажете маркетинговите бисквитки. Вижте{" "}
-            <Link href="/legal/privacy">политиката за поверителност</Link>.
+            Необходими бисквитки за магазина. Google Analytics, Google Ads и
+            Meta — само със съгласие.{" "}
+            <Link href="/legal/privacy">Политика за поверителност</Link>.
           </p>
         </div>
         <div className="cookie-consent-actions">
           <button
             type="button"
-            className="btn btn-ghost"
+            className="btn cookie-consent-choice"
             onClick={() => choose("rejected")}
           >
-            Само необходими
+            Отказвам
           </button>
           <button
             type="button"
-            className="btn btn-primary"
+            className="btn cookie-consent-choice cookie-consent-choice-accept"
             onClick={() => choose("accepted")}
           >
             Приемам

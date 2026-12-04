@@ -105,7 +105,7 @@ export default async function OccasionPage({ params }: Props) {
         ]}
       />
 
-      <section className="occasion-hero">
+      <section className="occasion-hero occasion-hero--fold">
         <div className="container">
           <nav className="product-breadcrumb" aria-label="Навигация">
             <Link href="/">Начало</Link>
@@ -115,52 +115,17 @@ export default async function OccasionPage({ params }: Props) {
             <span>{occasion.navLabel}</span>
           </nav>
           <h1 className="page-title">{occasion.headline}</h1>
-          <p className="section-lead occasion-intro">{occasion.intro}</p>
-          {leadSections.map((section) => (
-            <div key={section.heading}>
-              <h2>{section.heading}</h2>
-              <p className="section-lead">{section.body}</p>
-            </div>
-          ))}
-          <ul className="occasion-bullets">
-            {occasion.bullets.map((b) => (
-              <li key={b}>{b}</li>
-            ))}
-          </ul>
-          <ConversionCtas catalogHref="#kolekciya" catalogLabel="Виж каталога" />
-          <p className="muted" style={{ marginTop: "0.85rem" }}>
-            <Link href="/custom">Поръчка по ваш файл</Link>
+          <p className="section-lead occasion-intro occasion-intro-hero">
+            {occasion.intro}
           </p>
         </div>
       </section>
 
-      {bodySections.length || occasion.slug === "koleda" ? (
-        <section className="section container">
-          {bodySections.map((section) => (
-            <div key={section.heading}>
-              <h2>{section.heading}</h2>
-              <p className="section-lead">{section.body}</p>
-            </div>
-          ))}
-          {occasion.slug === "koleda" ? (
-            <p>
-              <Link href="/podaraci">Виж всички персонализирани подаръци</Link>
-            </p>
-          ) : null}
-        </section>
-      ) : null}
-
-      <section id="kolekciya" className="section container occasion-catalog">
+      <section
+        id="kolekciya"
+        className="container occasion-catalog occasion-catalog-first"
+      >
         <h2>{occasion.collectionHeading ?? `Колекция „${occasion.navLabel}“`}</h2>
-        <p className="section-lead">
-          {products.length}{" "}
-          {products.length === 1
-            ? "модел"
-            : products.length < 5
-              ? "модела"
-              : "модела"}{" "}
-          с опция за персонализация — изберете и добавете име, дата или послание.
-        </p>
         {products.length === 0 ? (
           <p className="muted">Скоро ще добавим модели в тази колекция.</p>
         ) : (
@@ -180,6 +145,45 @@ export default async function OccasionPage({ params }: Props) {
             ))}
           </div>
         )}
+      </section>
+
+      <section className="section container occasion-details">
+        <p className="section-lead occasion-intro-full">{occasion.intro}</p>
+        {leadSections.map((section) => (
+          <div key={section.heading}>
+            <h2>{section.heading}</h2>
+            <p className="section-lead">{section.body}</p>
+          </div>
+        ))}
+        <ul className="occasion-bullets">
+          {occasion.bullets.map((b) => (
+            <li key={b}>{b}</li>
+          ))}
+        </ul>
+        <ConversionCtas catalogHref="#kolekciya" catalogLabel="Виж каталога" />
+        <p className="muted" style={{ marginTop: "0.85rem" }}>
+          <Link href="/custom">Поръчка по ваш файл</Link>
+        </p>
+        {bodySections.map((section) => (
+          <div key={section.heading}>
+            <h2>{section.heading}</h2>
+            <p className="section-lead">{section.body}</p>
+          </div>
+        ))}
+        {occasion.slug === "koleda" ? (
+          <p>
+            <Link href="/podaraci">Виж всички персонализирани подаръци</Link>
+          </p>
+        ) : null}
+        <p className="section-lead">
+          {products.length}{" "}
+          {products.length === 1
+            ? "модел"
+            : products.length < 5
+              ? "модела"
+              : "модела"}{" "}
+          с опция за персонализация — изберете и добавете име, дата или послание.
+        </p>
         <ConversionCtas catalogHref="/katalog" catalogLabel="Към целия каталог" />
       </section>
 
