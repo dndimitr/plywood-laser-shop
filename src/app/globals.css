@@ -3690,17 +3690,25 @@ fieldset.field .radio {
 }
 
 /* Cookie consent — compact bar above the bottom nav on mobile.
-   Reject and accept share size and weight. No pre-checked choice. */
+   Reject and accept share size and weight. No pre-checked choice.
+   The bar is its own top stacking context so product cards scrolling
+   underneath cannot take the button hit target. */
 .cookie-consent {
   position: fixed;
   inset-inline: 0;
   bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
-  z-index: 80;
+  z-index: 1000;
+  isolation: isolate;
   padding: 0.35rem 0.6rem;
-  pointer-events: none;
+  /* The whole bar, not only the buttons, is the hit target so cards
+     scrolling underneath cannot intercept Приемам / Отказвам. */
+  pointer-events: auto;
 }
 
 .cookie-consent-inner {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
   pointer-events: auto;
   max-width: 42rem;
   margin-inline: auto;
@@ -3736,12 +3744,18 @@ fieldset.field .radio {
 }
 
 .cookie-consent-actions {
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: row;
   gap: 0.4rem;
+  pointer-events: auto;
 }
 
 .cookie-consent-choice {
+  position: relative;
+  z-index: 3;
+  pointer-events: auto;
   flex: 1 1 0;
   width: auto;
   min-height: 44px;
