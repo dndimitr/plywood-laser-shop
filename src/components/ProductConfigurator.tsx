@@ -1,12 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { KIT_ENGRAVING_HINTS } from "@/data/catalog-kits";
 import { IconCart } from "@/components/Icons";
 import { calculateTemplatePrice, formatBgn } from "@/lib/pricing";
 import { laserTypeLabel } from "@/lib/labels";
+import {
+  productExpectsEngravingText,
+  stickyAddBlockedByEngraving,
+} from "@/lib/sticky-engraving";
 import { trackAddToCart } from "@/lib/tracking-client";
 
 type Option = {
@@ -31,6 +35,8 @@ type Props = {
   options: Option[];
   gaMeasurementId?: string | null;
   engravingPlaceholder?: string;
+  /** When true, empty engraving text blocks the mobile sticky add. */
+  engravingRequired?: boolean;
 };
 
 const QTY_TIERS = [
@@ -47,8 +53,10 @@ export function ProductConfigurator({
   options,
   gaMeasurementId,
   engravingPlaceholder = "Име, инициали, кратко послание…",
+  engravingRequired = false,
 }: Props) {
   const router = useRouter();
+  const engravingRef = useRef<HTMLInputElement>(null);
   const [optionId, setOptionId] = useState(options[0]?.id ?? "");
   const [engravingText, setEngravingText] = useState("");
   const [quantity, setQuantity] = useState(1);
@@ -56,6 +64,12 @@ export function ProductConfigurator({
   const [pending, setPending] = useState(false);
   const [added, setAdded] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [engravingMessage, setEngravingMessage] = useState<string | null>(null);
+
+  const expectsEngraving = productExpectsEngravingText(
+    engravingPlaceholder,
+    engravingRequired,
+  );
 
   const selected = useMemo(
     () => options.find((o) => o.id === optionId) ?? options[0],
@@ -81,9 +95,32 @@ export function ProductConfigurator({
 
   const activeTier = [...qtyTiers].reverse().find((t) => quantity >= t.minQty);
 
-  async function addToCart() {
+  function rejectEmptyEngraving() {
+    const message =
+      "Въведете текст за гравиране, преди да добавите в количката.";
+    setEngravingMessage(message);
+    setError(null);
+    setAdded(false);
+    const field = engravingRef.current;
+    if (!field) return;
+    field.focus({ preventScroll: true });
+    field.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  async function addToCart(source: "form" | "sticky" = "form") {
+    if (
+      source === "sticky" &&
+      stickyAddBlockedByEngraving({
+        text: engravingText,
+        expectsText: expectsEngraving,
+      })
+    ) {
+      rejectEmptyEngraving();
+      return;
+    }
     setPending(true);
     setError(null);
+    setEngravingMessage(null);
     setAdded(false);
     try {
       const res = await fetch("/api/cart", {
@@ -178,15 +215,31 @@ export function ProductConfigurator({
           {selected.doubleSided ? <span>Двустранно</span> : null}
         </div>
 
-        <label className="field">
+        <label className="field" htmlFor="engraving-text">
           <span>Текст за гравиране</span>
           <input
+            id="engraving-text"
+            ref={engravingRef}
+            className={engravingMessage ? "is-invalid" : undefined}
             value={engravingText}
-            onChange={(e) => setEngravingText(e.target.value)}
+            onChange={(e) => {
+              setEngravingText(e.target.value);
+              if (e.target.value.trim()) setEngravingMessage(null);
+            }}
             placeholder={engravingPlaceholder}
             maxLength={200}
+            aria-required={expectsEngraving || undefined}
+            aria-invalid={engravingMessage ? true : undefined}
+            aria-describedby={
+              engravingMessage ? "engraving-text-error" : undefined
+            }
           />
         </label>
+        {engravingMessage ? (
+          <p id="engraving-text-error" className="error engraving-error" role="alert">
+            {engravingMessage}
+          </p>
+        ) : null}
 
         <div className="field">
           <span>Количество</span>
@@ -270,7 +323,7 @@ export function ProductConfigurator({
           type="button"
           className="btn btn-primary configurator-submit"
           disabled={pending}
-          onClick={addToCart}
+          onClick={() => addToCart("form")}
         >
           <IconCart size={18} aria-hidden />
           {addLabel}
@@ -278,9 +331,9 @@ export function ProductConfigurator({
       </div>
 
       <div className="product-mobile-cta" aria-label="Добавяне в количката">
-        {error ? (
-          <p className="error product-mobile-cta-error" role="alert">
-            {error}
+        {error || engravingMessage ? (
+          <p className="error product-mobile-cta-error">
+            {error ?? engravingMessage}
           </p>
         ) : null}
         {added ? (
@@ -297,7 +350,7 @@ export function ProductConfigurator({
             type="button"
             className="btn btn-primary"
             disabled={pending}
-            onClick={addToCart}
+            onClick={() => addToCart("sticky")}
           >
             <IconCart size={18} aria-hidden />
             {addMobileLabel}
