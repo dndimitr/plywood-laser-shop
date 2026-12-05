@@ -1,7 +1,12 @@
 import { prisma } from "@/lib/db";
 import { catalogProductWhere } from "@/lib/catalog-where";
 import {
-  allCategoryLandingSlugs,
+  CATALOG_PAGE_SIZE,
+  catalogPageCount,
+  catalogPageHref,
+} from "@/lib/catalog-page";
+import {
+  CATEGORY_LANDINGS,
   categoryLandingPath,
 } from "@/lib/category-landings";
 import {
@@ -9,6 +14,7 @@ import {
   giftGuidePath,
   giftGuidesNewestFirst,
 } from "@/lib/gift-guides";
+import { productSuitsNameGift } from "@/lib/name-gifts";
 import { OCCASIONS, occasionPath } from "@/lib/occasions";
 import { CANONICAL_SITE_URL } from "@/lib/seo";
 
@@ -29,8 +35,44 @@ export type SitemapEntry = {
 /** Stay under Vercel Hobby's 10s function limit (cold Neon + query). */
 const PRODUCT_QUERY_MS = 3_500;
 
-function formatLastmod(d: Date): string {
+type SitemapProduct = {
+  slug: string;
+  updatedAt: Date;
+  category: string;
+  name: string;
+  description: string;
+};
+
+function formatLastmod(d: Date | undefined): string | undefined {
+  if (!d || Number.isNaN(d.getTime())) return undefined;
   return d.toISOString().slice(0, 10);
+}
+
+function newestDate(dates: Date[]): Date | undefined {
+  const valid = dates.filter((date) => !Number.isNaN(date.getTime()));
+  if (!valid.length) return undefined;
+  return new Date(Math.max(...valid.map((date) => date.getTime())));
+}
+
+function maxUpdatedAt(products: SitemapProduct[]): Date | undefined {
+  return newestDate(products.map((product) => product.updatedAt));
+}
+
+function entry(
+  path: string,
+  opts: {
+    changefreq: NonNullable<SitemapEntry["changefreq"]>;
+    priority: number;
+    updatedAt?: Date;
+  },
+): SitemapEntry {
+  const lastmod = formatLastmod(opts.updatedAt);
+  return {
+    loc: locFor(path),
+    ...(lastmod ? { lastmod } : {}),
+    changefreq: opts.changefreq,
+    priority: opts.priority,
+  };
 }
 
 function xmlEscape(value: string): string {
@@ -50,89 +92,88 @@ function locFor(path: string): string {
   return encodeURI(`${base}${suffix}`);
 }
 
-export function staticSitemapEntries(now = new Date()): SitemapEntry[] {
-  const lastmod = formatLastmod(now);
+function productsForOccasion(
+  occasion: (typeof OCCASIONS)[number],
+  products: SitemapProduct[],
+): SitemapProduct[] {
+  if (occasion.listing === "name-personalization") {
+    return products.filter((product) => productSuitsNameGift(product));
+  }
+  return products.filter((product) => product.category === occasion.categoryId);
+}
+
+/** Indexable URLs. lastmod comes from product.updatedAt or a guide's publishedAt. */
+export function staticSitemapEntries(
+  products: SitemapProduct[] = [],
+): SitemapEntry[] {
+  const catalogUpdated = maxUpdatedAt(products);
+  const pageCount = catalogPageCount(products.length);
 
   const staticEntries: SitemapEntry[] = [
-    { loc: locFor("/"), lastmod, changefreq: "daily", priority: 1 },
-    {
-      loc: locFor("/katalog"),
-      lastmod,
-      changefreq: "daily",
-      priority: 0.95,
-    },
-    {
-      loc: locFor("/custom"),
-      lastmod,
+    entry("/", { changefreq: "daily", priority: 1, updatedAt: catalogUpdated }),
+    ...Array.from({ length: pageCount }, (_, index) => {
+      const page = index + 1;
+      const slice = products.slice(
+        (page - 1) * CATALOG_PAGE_SIZE,
+        page * CATALOG_PAGE_SIZE,
+      );
+      return entry(catalogPageHref(page), {
+        changefreq: "daily",
+        priority: page === 1 ? 0.95 : 0.5,
+        updatedAt: maxUpdatedAt(slice),
+      });
+    }),
+    entry("/custom", { changefreq: "weekly", priority: 0.9 }),
+    entry(blogIndexPath(), {
       changefreq: "weekly",
       priority: 0.9,
-    },
-    {
-      loc: locFor(blogIndexPath()),
-      lastmod,
-      changefreq: "weekly",
-      priority: 0.9,
-    },
-    {
-      loc: locFor("/kontakt"),
-      lastmod,
-      changefreq: "yearly",
-      priority: 0.6,
-    },
-    {
-      loc: locFor("/za-nas"),
-      lastmod,
-      changefreq: "yearly",
-      priority: 0.6,
-    },
-    {
-      loc: locFor("/dostavka"),
-      lastmod,
-      changefreq: "yearly",
-      priority: 0.7,
-    },
-    {
-      loc: locFor("/legal/terms"),
-      lastmod,
-      changefreq: "yearly",
-      priority: 0.3,
-    },
-    {
-      loc: locFor("/legal/privacy"),
-      lastmod,
-      changefreq: "yearly",
-      priority: 0.3,
-    },
-    {
-      loc: locFor("/legal/returns"),
-      lastmod,
-      changefreq: "yearly",
-      priority: 0.3,
-    },
+      updatedAt: newestDate(
+        giftGuidesNewestFirst().map((guide) => new Date(guide.publishedAt)),
+      ),
+    }),
+    entry("/kontakt", { changefreq: "yearly", priority: 0.6 }),
+    entry("/za-nas", { changefreq: "yearly", priority: 0.6 }),
+    entry("/dostavka", { changefreq: "yearly", priority: 0.7 }),
+    entry("/legal/terms", { changefreq: "yearly", priority: 0.3 }),
+    entry("/legal/privacy", { changefreq: "yearly", priority: 0.3 }),
+    entry("/legal/returns", { changefreq: "yearly", priority: 0.3 }),
   ];
 
-  const occasionEntries: SitemapEntry[] = OCCASIONS.map((o) => ({
-    loc: locFor(occasionPath(o.slug)),
-    lastmod,
-    changefreq: "weekly" as const,
-    priority: 0.9,
-  }));
+  const occasionEntries: SitemapEntry[] = OCCASIONS.flatMap((occasion) => {
+    const matching = productsForOccasion(occasion, products);
+    if (!matching.length) return [];
+    return [
+      entry(occasionPath(occasion.slug), {
+        changefreq: "weekly",
+        priority: 0.9,
+        updatedAt: maxUpdatedAt(matching),
+      }),
+    ];
+  });
 
-  const categoryEntries: SitemapEntry[] = allCategoryLandingSlugs().map(
-    (slug) => ({
-      loc: locFor(categoryLandingPath(slug)),
-      lastmod,
-      changefreq: "weekly" as const,
-      priority: 0.8,
-    }),
+  const categoryEntries: SitemapEntry[] = CATEGORY_LANDINGS.flatMap(
+    (landing) => {
+      const matching = products.filter(
+        (product) => product.category === landing.categoryId,
+      );
+      if (!matching.length) return [];
+      return [
+        entry(categoryLandingPath(landing.slug), {
+          changefreq: "weekly",
+          priority: 0.8,
+          updatedAt: maxUpdatedAt(matching),
+        }),
+      ];
+    },
   );
 
-  const guideEntries: SitemapEntry[] = giftGuidesNewestFirst().map((g) => ({
-    loc: locFor(giftGuidePath(g.slug)),
-    lastmod: formatLastmod(new Date(g.publishedAt)),
-    changefreq: "monthly" as const,
-    priority: 0.8,
-  }));
+  const guideEntries: SitemapEntry[] = giftGuidesNewestFirst().map((guide) =>
+    entry(giftGuidePath(guide.slug), {
+      changefreq: "monthly",
+      priority: 0.8,
+      updatedAt: new Date(guide.publishedAt),
+    }),
+  );
 
   return [
     ...staticEntries,
@@ -142,13 +183,19 @@ export function staticSitemapEntries(now = new Date()): SitemapEntry[] {
   ];
 }
 
-async function productEntries(now: Date): Promise<SitemapEntry[]> {
+async function loadSitemapProducts(): Promise<SitemapProduct[] | null> {
   try {
     const products = await Promise.race([
       prisma.product.findMany({
         where: { ...catalogProductWhere },
-        select: { slug: true, updatedAt: true },
-        orderBy: { updatedAt: "desc" },
+        select: {
+          slug: true,
+          updatedAt: true,
+          category: true,
+          name: true,
+          description: true,
+        },
+        orderBy: { name: "asc" },
       }),
       new Promise<null>((resolve) =>
         setTimeout(() => resolve(null), PRODUCT_QUERY_MS),
@@ -158,18 +205,35 @@ async function productEntries(now: Date): Promise<SitemapEntry[]> {
       console.warn(
         `[sitemap] product query timed out after ${PRODUCT_QUERY_MS}ms`,
       );
-      return [];
+      return null;
     }
-    return products.map((p) => ({
-      loc: locFor(`/products/${p.slug}`),
-      lastmod: formatLastmod(p.updatedAt ? new Date(p.updatedAt) : now),
-      changefreq: "weekly" as const,
-      priority: 0.8,
-    }));
+    return products.flatMap((product) => {
+      const updatedAt = new Date(product.updatedAt);
+      if (Number.isNaN(updatedAt.getTime())) return [];
+      return [
+        {
+          slug: product.slug,
+          updatedAt,
+          category: product.category,
+          name: product.name,
+          description: product.description,
+        },
+      ];
+    });
   } catch (err) {
     console.error("[sitemap] product query failed", err);
-    return [];
+    return null;
   }
+}
+
+function productEntries(products: SitemapProduct[]): SitemapEntry[] {
+  return products.map((product) =>
+    entry(`/products/${product.slug}`, {
+      changefreq: "weekly",
+      priority: 0.8,
+      updatedAt: product.updatedAt,
+    }),
+  );
 }
 
 function dedupe(entries: SitemapEntry[]): SitemapEntry[] {
@@ -183,13 +247,16 @@ function dedupe(entries: SitemapEntry[]): SitemapEntry[] {
 
 /** Build sitemap entries for Google (studiobreza.eu absolute URLs). */
 export async function buildSitemapEntries(): Promise<SitemapEntry[]> {
-  const now = new Date();
   try {
-    const products = await productEntries(now);
-    return dedupe([...staticSitemapEntries(now), ...products]);
+    const products = await loadSitemapProducts();
+    if (!products) return dedupe(staticSitemapEntries());
+    return dedupe([
+      ...staticSitemapEntries(products),
+      ...productEntries(products),
+    ]);
   } catch (err) {
     console.error("[sitemap] build failed, serving static URLs only", err);
-    return dedupe(staticSitemapEntries(now));
+    return dedupe(staticSitemapEntries());
   }
 }
 

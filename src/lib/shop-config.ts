@@ -1,5 +1,7 @@
 /** Shop business config — env-overridable where noted */
 
+import { COMPANY_ADDRESS } from "@/app/(shop)/legal/company-info";
+
 export type CategoryId =
   | "wedding"
   | "birthday"
@@ -121,13 +123,13 @@ export const CATEGORY_GROUPS: readonly CategoryGroup[] = [
 
 /** Compact top bar — most browsed / clear entry points */
 export const FEATURED_CATEGORY_IDS: readonly CategoryId[] = [
+  "valentines",
   "wedding",
   "birthday",
   "nursery",
   "newborn",
   "baptism",
   "anniversary",
-  "valentines",
   "christmas",
   "school",
   "newyear",
@@ -192,12 +194,10 @@ export function getBankDetails() {
   };
 }
 
-/** Public shop address (footer / contact) */
+/** Legal seat. Shown on the contact page, legal pages, and the admin proforma. */
 export function getShopAddress() {
-  return (
-    process.env.NEXT_PUBLIC_SHOP_ADDRESS ??
-    "гр. Варна, жк. Възраждане 4, № 76"
-  );
+  const fromEnv = process.env.NEXT_PUBLIC_SHOP_ADDRESS?.trim();
+  return fromEnv || COMPANY_ADDRESS;
 }
 
 /** Public contact phone for mobile bottom bar / tel: links */

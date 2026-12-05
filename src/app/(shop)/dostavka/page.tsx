@@ -4,7 +4,6 @@ import { JsonLd } from "@/components/JsonLd";
 import { formatBgn } from "@/lib/pricing";
 import {
   FREE_SHIPPING_MIN_EUR,
-  getShopAddress,
   PRODUCTION_LEAD,
 } from "@/lib/shop-config";
 import { getCourierOptions } from "@/lib/shipping-settings";
@@ -17,7 +16,7 @@ import {
 export const metadata: Metadata = buildPageMetadata({
   title: "Доставка и плащане",
   description:
-    "Доставка с Еконт и Speedy, безплатна над 50 €, лично получаване във Варна. Плащане: наложен платеж или банков превод. Изработка 2–5 дни.",
+    "Доставка с Еконт и Speedy, безплатна над 50 €, лично получаване без куриерска такса. Плащане: наложен платеж или банков превод. Изработка 2–5 дни.",
   path: "/dostavka",
 });
 
@@ -25,12 +24,11 @@ export default function DeliveryPage() {
   const couriers = getCourierOptions();
   const econt = couriers.find((courier) => courier.id === "ECONT");
   const speedy = couriers.find((courier) => courier.id === "SPEEDY");
-  const address = getShopAddress();
 
   const faqs = [
     {
       q: "Кога е безплатна доставката?",
-      a: `Куриерската доставка с Еконт или Speedy е безплатна при поръчка над ${FREE_SHIPPING_MIN_EUR} €. Под този праг таксата е ${econt ? formatBgn(econt.fee) : "по тарифа"} за Еконт и ${speedy ? formatBgn(speedy.fee) : "по тарифа"} за Speedy. Личното получаване във Варна е без куриерска такса.`,
+      a: `Куриерската доставка с Еконт или Speedy е безплатна при поръчка над ${FREE_SHIPPING_MIN_EUR} €. Под този праг таксата е ${econt ? formatBgn(econt.fee) : "по тарифа"} за Еконт и ${speedy ? formatBgn(speedy.fee) : "по тарифа"} за Speedy. Личното получаване е без куриерска такса.`,
     },
     {
       q: "Колко време отнема изработката?",
@@ -38,7 +36,7 @@ export default function DeliveryPage() {
     },
     {
       q: "Как мога да получа поръчката?",
-      a: `С Еконт, със Speedy или лично във Варна — ${address}.`,
+      a: "С Еконт, със Speedy или с лично получаване. Адресът за лично получаване е на страницата Контакт.",
     },
     {
       q: "Как се плаща?",
@@ -68,8 +66,7 @@ export default function DeliveryPage() {
       </nav>
       <h1 className="page-title">Доставка и плащане</h1>
       <p className="section-lead">
-        Изработка във Варна, доставка в цяла България. Поръчката е без
-        регистрация.
+        Доставка в цяла България. Поръчката е без регистрация.
       </p>
 
       <h2>Срок</h2>
@@ -91,7 +88,10 @@ export default function DeliveryPage() {
             ? ` — ${formatBgn(speedy.fee)} под ${FREE_SHIPPING_MIN_EUR} €`
             : ""}
         </li>
-        <li>Лично получаване във Варна — {address}</li>
+        <li>
+          Лично получаване — без куриерска такса.{" "}
+          <Link href="/kontakt">Адресът е на страницата Контакт</Link>
+        </li>
       </ul>
       <p>
         Куриерската доставка е безплатна при поръчка над {FREE_SHIPPING_MIN_EUR}{" "}

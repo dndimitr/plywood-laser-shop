@@ -1566,6 +1566,11 @@ body:has(.product-mobile-cta) .order-chat:not(.is-open) {
   color: var(--ink-soft);
 }
 
+a.cat-chip,
+a.filter-sheet-all {
+  text-decoration: none;
+}
+
 .cat-chip {
   display: inline-flex;
   align-items: center;
@@ -1587,6 +1592,13 @@ body:has(.product-mobile-cta) .order-chat:not(.is-open) {
 .cat-chip:hover {
   border-color: var(--walnut);
   color: var(--walnut);
+}
+
+.catalog-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 1.5rem;
 }
 
 .cat-chip.is-active {
@@ -1904,6 +1916,18 @@ body:has(.product-mobile-cta) .order-chat:not(.is-open) {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+.occasion-deadline {
+  margin: 0.7rem 0 0;
+  max-width: 40rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid var(--laser);
+  background: rgba(196, 92, 38, 0.08);
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  font-weight: 600;
 }
 
 .occasion-catalog-first {

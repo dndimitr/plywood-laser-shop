@@ -7,7 +7,6 @@ import { LocaleSwitch } from "@/components/LocaleSwitch";
 import { trackContactClick } from "@/lib/tracking-client";
 import { categoryHref } from "@/lib/occasions";
 import {
-  getShopAddress,
   getShopFacebookUrl,
   getShopPhone,
   getShopPhoneHref,
@@ -28,7 +27,6 @@ export function MobileNav({ cartCount }: Props) {
   const phoneHref = getShopPhoneHref();
   const viberHref = getShopViberHref();
   const facebookUrl = getShopFacebookUrl();
-  const address = getShopAddress();
 
   useEffect(() => {
     setOpen(false);
@@ -95,6 +93,9 @@ export function MobileNav({ cartCount }: Props) {
             <Link href="/katalog" onClick={() => setOpen(false)}>
               Каталог
             </Link>
+            <Link href="/sveti-valentin" onClick={() => setOpen(false)}>
+              Свети Валентин
+            </Link>
             <Link href={categoryHref("nursery")} onClick={() => setOpen(false)}>
               Детска
             </Link>
@@ -155,14 +156,9 @@ export function MobileNav({ cartCount }: Props) {
             >
               Facebook
             </a>
-            <a
-              href={`https://maps.google.com/?q=${encodeURIComponent(address)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setOpen(false)}
-            >
-              {address}
-            </a>
+            <Link href="/kontakt" onClick={() => setOpen(false)}>
+              Адрес
+            </Link>
           </div>
 
           <div className="mobile-drawer-section">

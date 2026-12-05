@@ -5,7 +5,6 @@ import { IconFacebook, IconViber } from "@/components/Icons";
 import { categoryHref } from "@/lib/occasions";
 import {
   featuredCategories,
-  getShopAddress,
   getShopFacebookUrl,
   getShopPhone,
   getShopPhoneHref,
@@ -24,7 +23,6 @@ export function Footer() {
   const phone = getShopPhone();
   const phoneHref = getShopPhoneHref();
   const viberHref = getShopViberHref();
-  const address = getShopAddress();
 
   return (
     <footer className="site-footer">
@@ -35,20 +33,10 @@ export function Footer() {
               <BrandLogo variant="footer" />
             </p>
             <p className="muted">
-              Подаръци с име, дата или послание — изрязани с лазер във Варна.
+              Подаръци с име, дата или послание — изрязани с лазер.
               Готов модел или ваш дизайн, с доставка в цяла България.
             </p>
             <div className="footer-contact">
-              <p>
-                <span className="footer-contact-label">Адрес</span>
-                <a
-                  href={`https://maps.google.com/?q=${encodeURIComponent(address)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {address}
-                </a>
-              </p>
               <p>
                 <span className="footer-contact-label">Телефон</span>
                 <ContactLink kind="phone" href={phoneHref}>

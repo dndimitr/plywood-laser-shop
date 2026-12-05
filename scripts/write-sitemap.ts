@@ -54,21 +54,27 @@ async function main() {
     }
   }
   if (isLocalDbMode()) {
-    const previous = readExistingSitemap(publicDir);
-    const fresh = new Map(entries.map((entry) => [entry.loc, entry]));
-    const merged: SitemapEntry[] = previous.map((entry) => {
-      const next = fresh.get(entry.loc);
-      fresh.delete(entry.loc);
-      return {
-        ...(next ?? entry),
-        loc: entry.loc,
-        lastmod: entry.lastmod ?? next?.lastmod,
-      };
-    });
-    for (const entry of entries) {
-      if (fresh.has(entry.loc)) merged.push(entry);
+    // A local JSON catalog is seeded with "now", which is not a content date.
+    // Keep a previously published lastmod for URLs that already had one, and
+    // do not invent one for new URLs. Production builds use the database.
+    const today = new Date().toISOString().slice(0, 10);
+    const productDates = entries
+      .filter((entry) => entry.loc.includes("/products/") && entry.lastmod)
+      .map((entry) => entry.lastmod);
+    const seededToday =
+      productDates.length > 0 && productDates.every((date) => date === today);
+    if (seededToday) {
+      const previous = new Map(
+        readExistingSitemap(publicDir).map((entry) => [entry.loc, entry.lastmod]),
+      );
+      entries = entries.map((entry) => {
+        const kept = previous.get(entry.loc);
+        if (kept) return { ...entry, lastmod: kept };
+        const rest = { ...entry };
+        delete rest.lastmod;
+        return rest;
+      });
     }
-    entries = merged;
   }
   mkdirSync(publicDir, { recursive: true });
   writeFileSync(join(publicDir, "sitemap.xml"), entriesToSitemapXml(entries));

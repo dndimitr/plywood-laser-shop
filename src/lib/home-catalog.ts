@@ -2,6 +2,7 @@ import { unstable_cache } from "next/cache";
 import { FEATURED_KIT_SLUGS } from "@/data/catalog-kits";
 import { catalogProductWhere } from "@/lib/catalog-where";
 import { prisma } from "@/lib/db";
+import { productSuitsNameGift } from "@/lib/name-gifts";
 
 const productSelect = {
   id: true,
@@ -21,6 +22,7 @@ async function loadHomeCatalog() {
     kitPool,
     reviews,
     catalogMeta,
+    nameGiftPool,
   ] = await Promise.all([
     prisma.product.findMany({
       where: { ...catalogProductWhere },
@@ -58,6 +60,11 @@ async function loadHomeCatalog() {
       select: { category: true, imageUrl: true },
       orderBy: { updatedAt: "desc" },
     }),
+    prisma.product.findMany({
+      where: { ...catalogProductWhere },
+      select: { name: true, description: true, imageUrl: true },
+      orderBy: { name: "asc" },
+    }),
   ]);
 
   return {
@@ -67,6 +74,12 @@ async function loadHomeCatalog() {
     kitPool,
     reviews,
     catalogMeta,
+    nameGiftProducts: nameGiftPool.filter((product) =>
+      productSuitsNameGift({
+        name: product.name,
+        description: product.description,
+      }),
+    ),
   };
 }
 

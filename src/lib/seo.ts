@@ -9,7 +9,6 @@ import {
   CATEGORIES,
   categoryById,
   FREE_SHIPPING_MIN_EUR,
-  getShopAddress,
   getShopPhone,
   type CategoryId,
 } from "@/lib/shop-config";
@@ -26,7 +25,7 @@ export const SITE_NAME = "Studio Breza";
 export const SITE_NAME_LEGAL = "ЛазерШперплат ЕООД";
 export const SITE_TAGLINE = "Подаръци с име и гравиране";
 export const DEFAULT_DESCRIPTION =
-  "Подарък с име, дата или послание — за сватба, рожден ден и кръщене. Лазерно гравиране във Варна, готов модел или ваш дизайн. 2–5 дни, доставка в България.";
+  "Подарък с име, дата или послание — за сватба, рожден ден и кръщене. Лазерно гравиране, готов модел или ваш дизайн. 2–5 дни, доставка в България.";
 export const BRAND_LOGO_PATH = "/brand/studio-breza-logo-header.png";
 export const BRAND_MARK_PATH = "/brand/studio-breza-mark-512.png";
 
@@ -37,7 +36,7 @@ export const SEO_KEYWORDS = [
   "персонализирани подаръци",
   "подарък с име",
   "гравирани подаръци",
-  "лазерно гравиране Варна",
+  "лазерно гравиране",
   "сватбени украси",
   "подарък за рожден ден",
   "подарък за кръщене",
@@ -324,23 +323,6 @@ export function rootMetadata(): Metadata {
   };
 }
 
-/** Postal address for Organization / LocalBusiness (matches footer NAP). */
-export function shopPostalAddressJsonLd() {
-  const raw = getShopAddress();
-  // "гр. Варна, жк. Възраждане 4, № 76"
-  const localityMatch = raw.match(/(?:гр\.?\s*)?([А-Яа-яA-Za-z\-]+)/);
-  const street = raw.includes(",")
-    ? raw.split(",").slice(1).join(",").trim()
-    : raw;
-  return {
-    "@type": "PostalAddress" as const,
-    streetAddress: street || raw,
-    addressLocality: localityMatch?.[1] ?? "Варна",
-    addressRegion: "Варна",
-    addressCountry: "BG",
-  };
-}
-
 export function organizationJsonLd() {
   const phone = getShopPhone().trim();
   const { facebookPageUrl } = getMarketingSettings();
@@ -360,7 +342,6 @@ export function organizationJsonLd() {
     },
     image: absoluteUrl(BRAND_LOGO_PATH),
     description: DEFAULT_DESCRIPTION,
-    address: shopPostalAddressJsonLd(),
     ...(phone
       ? {
           telephone: phone,
@@ -574,7 +555,7 @@ function offerShippingDetails() {
   return [detail(fees.ECONT), detail(fees.SPEEDY)];
 }
 
-/** Sitewide AggregateRating from published reviews (LocalBusiness). */
+/** Sitewide AggregateRating from published reviews, without a place claim. */
 export function aggregateRatingJsonLd(
   reviews: Array<{ rating: number }>,
 ) {
@@ -585,14 +566,12 @@ export function aggregateRatingJsonLd(
   const phone = getShopPhone().trim();
   return {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "@id": `${getSiteUrl()}/#localbusiness`,
+    "@type": "Organization",
+    "@id": `${getSiteUrl()}/#organization`,
     name: SITE_NAME,
     url: getSiteUrl(),
     image: absoluteUrl(BRAND_LOGO_PATH),
-    address: shopPostalAddressJsonLd(),
     ...(phone ? { telephone: phone } : {}),
-    priceRange: "€€",
     aggregateRating: {
       "@type": "AggregateRating",
       ratingValue: String(ratingValue),

@@ -48,7 +48,7 @@ const faqs = [
   },
   {
     q: "Кога е безплатна доставката?",
-    a: `Куриерската доставка с Еконт или Speedy е безплатна при поръчка над ${FREE_SHIPPING_MIN_EUR} €. Под този праг се начислява стандартната куриерска такса. Има и лично получаване във Варна.`,
+    a: `Куриерската доставка с Еконт или Speedy е безплатна при поръчка над ${FREE_SHIPPING_MIN_EUR} €. Под този праг се начислява стандартната куриерска такса. Има и лично получаване без куриерска такса.`,
   },
   {
     q: "Как плащам?",
@@ -77,6 +77,7 @@ export default async function HomePage() {
     kitPool,
     reviews,
     catalogMeta,
+    nameGiftProducts,
   } = await getHomeCatalog();
 
   const kitOrder = new Map(FEATURED_KITS.map((k, i) => [k.slug, i]));
@@ -111,13 +112,24 @@ export default async function HomePage() {
     }
   }
 
+  const nameGiftCover =
+    nameGiftProducts.find((product) => product.imageUrl)?.imageUrl ?? null;
   const occasionCards = [
-    ...OCCASIONS.map((o) => ({
-      href: occasionPath(o.slug),
-      label: o.navLabel,
-      imageUrl: covers.get(o.categoryId) ?? null,
-      count: counts.get(o.categoryId) ?? 0,
-    })),
+    ...OCCASIONS.map((o) =>
+      o.listing === "name-personalization"
+        ? {
+            href: occasionPath(o.slug),
+            label: o.navLabel,
+            imageUrl: nameGiftCover,
+            count: nameGiftProducts.length,
+          }
+        : {
+            href: occasionPath(o.slug),
+            label: o.navLabel,
+            imageUrl: covers.get(o.categoryId) ?? null,
+            count: counts.get(o.categoryId) ?? 0,
+          },
+    ),
     {
       href: categoryHref("nursery"),
       label: "Детска",
@@ -154,7 +166,7 @@ export default async function HomePage() {
           <div className="hero-media hero-media--product" aria-hidden />
         )}
         <div className="container hero-copy">
-          <p className="hero-kicker">Studio Breza · Варна</p>
+          <p className="hero-kicker">Studio Breza</p>
           <h1>Подарък с име — който се помни</h1>
           <p>
             Гравираме име, дата или послание върху брезов шперплат. За сватба,
@@ -164,6 +176,9 @@ export default async function HomePage() {
           <div className="cta-row">
             <Link href="/katalog" className="btn btn-primary">
               Избери подарък
+            </Link>
+            <Link href="/sveti-valentin" className="btn btn-primary">
+              Свети Валентин
             </Link>
             <Link href="/koleda" className="btn btn-primary">
               Коледни подаръци
@@ -257,6 +272,10 @@ export default async function HomePage() {
         <h2 id="povodi-heading">Поводи</h2>
         <p className="section-lead">
           Изберете повод и вижте готови модели с персонализация.{" "}
+          <Link href="/rozhden-den">Подаръци за рожден ден</Link>
+          {" · "}
+          <Link href="/sveti-valentin">Подаръци за Свети Валентин</Link>
+          {" · "}
           <Link href="/koleda">Коледен подарък с име и украси с гравиране</Link>
         </p>
         <OccasionCards items={occasionCards} />
