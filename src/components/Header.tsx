@@ -58,6 +58,7 @@ export async function Header() {
               </div>
             </div>
           </div>
+          <NavLink href="/sveti-valentin">Свети Валентин</NavLink>
           <Link href="/#kak-raboti">Как работи</Link>
           <NavLink href={categoryHref("nursery")}>Детска</NavLink>
           <NavLink href="/blog">Идеи</NavLink>

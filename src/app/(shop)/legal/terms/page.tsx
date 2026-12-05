@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CompanySeat } from "@/components/CompanySeat";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -32,6 +33,7 @@ export default function TermsPage() {
         Стандартният срок за изработка е 2–5 работни дни, освен при ускорена
         поръчка. Доставката се извършва с избран куриер или лично получаване.
       </p>
+      <CompanySeat />
       <Link href="/" className="btn btn-ghost">
         Назад
       </Link>

@@ -6,6 +6,7 @@ import { ProductCard } from "@/components/ProductCard";
 import { JsonLd } from "@/components/JsonLd";
 import { prisma } from "@/lib/db";
 import { catalogProductWhere } from "@/lib/catalog-where";
+import { productSuitsNameGift } from "@/lib/name-gifts";
 import {
   allOccasionSlugs,
   OCCASION_RESERVED_PATHS,
@@ -35,18 +36,34 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const occasion = occasionBySlug(slug);
   if (!occasion) return { title: "Повод" };
 
-  const products = await prisma.product.findMany({
-    where: { ...catalogProductWhere, category: occasion.categoryId },
-    orderBy: { name: "asc" },
-    take: 1,
-  });
+  const products = await loadOccasionProducts(occasion);
+  const preview = products.slice(0, 1);
 
   return buildPageMetadata({
     title: occasion.title,
     description: occasion.description,
     path: occasionPath(occasion.slug),
-    image: products[0]?.imageUrl ?? null,
+    image: preview[0]?.imageUrl ?? null,
     noIndex: products.length === 0,
+  });
+}
+
+async function loadOccasionProducts(occasion: OccasionDef) {
+  if (occasion.listing === "name-personalization") {
+    const rows = await prisma.product.findMany({
+      where: { ...catalogProductWhere },
+      orderBy: { name: "asc" },
+    });
+    return rows.filter((product) =>
+      productSuitsNameGift({
+        name: product.name,
+        description: product.description,
+      }),
+    );
+  }
+  return prisma.product.findMany({
+    where: { ...catalogProductWhere, category: occasion.categoryId },
+    orderBy: { name: "asc" },
   });
 }
 
@@ -78,10 +95,7 @@ export default async function OccasionPage({ params }: Props) {
   const occasion = occasionBySlug(slug);
   if (!occasion) notFound();
 
-  const products = await prisma.product.findMany({
-    where: { ...catalogProductWhere, category: occasion.categoryId },
-    orderBy: { name: "asc" },
-  });
+  const products = await loadOccasionProducts(occasion);
 
   const others = OCCASIONS.filter((o) => o.slug !== occasion.slug);
   const leadSections = occasion.sections?.filter((section) => section.lead) ?? [];
@@ -118,6 +132,9 @@ export default async function OccasionPage({ params }: Props) {
           <p className="section-lead occasion-intro occasion-intro-hero">
             {occasion.intro}
           </p>
+          {occasion.deadlineNote ? (
+            <p className="occasion-deadline">{occasion.deadlineNote}</p>
+          ) : null}
         </div>
       </section>
 

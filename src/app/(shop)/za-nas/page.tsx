@@ -3,7 +3,6 @@ import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import {
   FREE_SHIPPING_MIN_EUR,
-  getShopAddress,
   getShopPhone,
   PRODUCTION_LEAD,
 } from "@/lib/shop-config";
@@ -17,7 +16,7 @@ import {
 export const metadata: Metadata = buildPageMetadata({
   title: "За нас",
   description:
-    "Studio Breza е ЛазерШперплат ЕООД във Варна — персонализирани подаръци от брезов шперплат с лазерно гравиране и доставка в България.",
+    "Studio Breza е онлайн магазин на ЛазерШперплат ЕООД — персонализирани подаръци от брезов шперплат с лазерно гравиране и доставка в България.",
   path: "/za-nas",
 });
 
@@ -37,7 +36,7 @@ export default function AboutPage() {
       </nav>
       <h1 className="page-title">За нас</h1>
       <p className="section-lead">
-        {SITE_NAME} е онлайн магазин на {SITE_NAME_LEGAL} във Варна. Правим
+        {SITE_NAME} е онлайн магазин на {SITE_NAME_LEGAL}. Правим
         персонализирани подаръци и украси от брезов шперплат — с лазерно
         гравиране и рязане.
       </p>
@@ -64,9 +63,11 @@ export default function AboutPage() {
 
       <h2>Доставка и плащане</h2>
       <p>
-        Доставяме с Еконт и Speedy в цяла България. Има и лично получаване във
-        Варна, {getShopAddress()}. Куриерската доставка е безплатна при поръчка
-        над {FREE_SHIPPING_MIN_EUR} €. Плащане: наложен платеж или банков превод.
+        Доставяме с Еконт и Speedy в цяла България. Има и лично получаване без
+        куриерска такса — адресът е на страницата{" "}
+        <Link href="/kontakt">Контакт</Link>. Куриерската доставка е безплатна
+        при поръчка над {FREE_SHIPPING_MIN_EUR} €. Плащане: наложен платеж или
+        банков превод.
       </p>
 
       <h2>Контакт</h2>

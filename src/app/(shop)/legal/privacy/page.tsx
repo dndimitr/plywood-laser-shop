@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CompanySeat } from "@/components/CompanySeat";
 import { buildPageMetadata, hasMarketingScripts } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -48,6 +49,7 @@ export default function PrivacyPage() {
         Можете да поискате достъп, корекция или изтриване на данни чрез имейл
         към администратора на магазина.
       </p>
+      <CompanySeat />
       <Link href="/" className="btn btn-ghost">
         Назад
       </Link>

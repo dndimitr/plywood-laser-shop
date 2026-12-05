@@ -14,15 +14,13 @@ import {
   absoluteUrl,
   breadcrumbJsonLd,
   buildPageMetadata,
-  shopPostalAddressJsonLd,
   SITE_NAME,
   SITE_NAME_LEGAL,
 } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Контакт",
-  description:
-    "Контакт със Studio Breza (ЛазерШперплат ЕООД) във Варна: телефон 0883443361, Viber и адрес жк. Възраждане 4, № 76.",
+  description: `Контакт със ${SITE_NAME} (${SITE_NAME_LEGAL}): телефон ${getShopPhone()}, Viber и адрес ${getShopAddress()}.`,
   path: "/kontakt",
 });
 
@@ -51,7 +49,6 @@ export default function ContactPage() {
               name: SITE_NAME,
               legalName: SITE_NAME_LEGAL,
               telephone: phone,
-              address: shopPostalAddressJsonLd(),
               url: absoluteUrl("/"),
               ...(facebookUrl ? { sameAs: [facebookUrl] } : {}),
             },
@@ -65,8 +62,8 @@ export default function ContactPage() {
       </nav>
       <h1 className="page-title">Контакт</h1>
       <p className="section-lead">
-        {SITE_NAME} ({SITE_NAME_LEGAL}) — лазерно гравиране във Варна и доставка
-        в цяла България.
+        {SITE_NAME} ({SITE_NAME_LEGAL}) — лазерно гравиране и доставка в цяла
+        България.
       </p>
 
       <h2>Телефон и Viber</h2>
@@ -100,7 +97,7 @@ export default function ContactPage() {
           {address}
         </a>
       </p>
-      <p className="muted">Лично получаване във Варна — след уговорен час.</p>
+      <p className="muted">Лично получаване на този адрес — след уговорен час.</p>
 
       <h2>Фирма</h2>
       <p>{SITE_NAME_LEGAL}</p>

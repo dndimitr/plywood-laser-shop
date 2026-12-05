@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CompanySeat } from "@/components/CompanySeat";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -27,6 +28,7 @@ export default function ReturnsPage() {
         Пишете ни с номера на поръчката и снимки на проблема в рамките на 7 дни
         след получаване.
       </p>
+      <CompanySeat />
       <Link href="/" className="btn btn-ghost">
         Назад
       </Link>
